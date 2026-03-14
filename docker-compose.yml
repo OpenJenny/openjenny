@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: openjenny-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "openjenny"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./server
+    container_name: openjenny-backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_USER: "root"
+      DB_PASSWORD: "123456"
+      DB_NAME: "openjenny"
+      UPLOAD_DIR: "/app/uploads"
+    volumes:
+      - ./uploads:/app/uploads
+    ports:
+      - "8669:8669"
+
+  frontend:
+    build: ./web
+    container_name: openjenny-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  db_data:
