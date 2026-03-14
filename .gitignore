@@ -53,3 +53,6 @@ server/uploads/
 
 # ─── CLI 构建产物 ──────────────────────────────────────
 cli/dist/
+
+.trae
+.cursor
